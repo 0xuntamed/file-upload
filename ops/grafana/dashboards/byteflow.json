@@ -1,0 +1,66 @@
+{
+  "annotations": { "list": [] },
+  "editable": true,
+  "graphTooltip": 1,
+  "panels": [
+    {
+      "type": "stat",
+      "title": "Active HTTP streams",
+      "gridPos": { "h": 8, "w": 6, "x": 0, "y": 0 },
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "targets": [{ "expr": "byteflow_uploads{status=\"active\"}", "refId": "A" }]
+    },
+    {
+      "type": "stat",
+      "title": "Uploaded bytes",
+      "gridPos": { "h": 8, "w": 6, "x": 6, "y": 0 },
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "fieldConfig": { "defaults": { "unit": "bytes" }, "overrides": [] },
+      "targets": [{ "expr": "byteflow_uploaded_bytes_total", "refId": "A" }]
+    },
+    {
+      "type": "stat",
+      "title": "Process RSS",
+      "gridPos": { "h": 8, "w": 6, "x": 12, "y": 0 },
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "fieldConfig": { "defaults": { "unit": "bytes" }, "overrides": [] },
+      "targets": [{ "expr": "byteflow_memory_bytes{kind=\"rss\"}", "refId": "A" }]
+    },
+    {
+      "type": "stat",
+      "title": "Event loop lag",
+      "gridPos": { "h": 8, "w": 6, "x": 18, "y": 0 },
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "fieldConfig": { "defaults": { "unit": "ms" }, "overrides": [] },
+      "targets": [{ "expr": "byteflow_event_loop_lag_milliseconds", "refId": "A" }]
+    },
+    {
+      "type": "timeseries",
+      "title": "HTTP ingestion rate",
+      "gridPos": { "h": 9, "w": 12, "x": 0, "y": 8 },
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "fieldConfig": { "defaults": { "unit": "Bps" }, "overrides": [] },
+      "targets": [{ "expr": "rate(byteflow_uploaded_bytes_total[1m])", "legendFormat": "HTTP", "refId": "A" }]
+    },
+    {
+      "type": "timeseries",
+      "title": "TCP ingestion",
+      "gridPos": { "h": 9, "w": 12, "x": 12, "y": 8 },
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "targets": [
+        { "expr": "rate(byteflow_tcp_events_total[1m])", "legendFormat": "events/s", "refId": "A" },
+        { "expr": "byteflow_tcp_active_connections", "legendFormat": "connections", "refId": "B" }
+      ]
+    }
+  ],
+  "refresh": "5s",
+  "schemaVersion": 39,
+  "tags": ["byteflow", "nodejs", "streams"],
+  "templating": { "list": [] },
+  "time": { "from": "now-15m", "to": "now" },
+  "timepicker": {},
+  "timezone": "browser",
+  "title": "ByteFlow Gateway",
+  "uid": "byteflow-gateway",
+  "version": 1
+}

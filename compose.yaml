@@ -1,0 +1,45 @@
+services:
+  byteflow:
+    build: .
+    init: true
+    ports:
+      - "3000:3000"
+      - "9000:9000"
+    environment:
+      MAX_UPLOAD_BYTES: "10737418240"
+      STREAM_HIGH_WATER_MARK: "65536"
+      UPLOAD_IDLE_TIMEOUT_MS: "30000"
+    volumes:
+      - byteflow-data:/data
+    restart: unless-stopped
+
+  prometheus:
+    image: prom/prometheus:latest
+    command: ["--config.file=/etc/prometheus/prometheus.yml"]
+    ports:
+      - "9090:9090"
+    volumes:
+      - ./ops/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - prometheus-data:/prometheus
+    depends_on:
+      - byteflow
+
+  grafana:
+    image: grafana/grafana:latest
+    ports:
+      - "3001:3000"
+    environment:
+      GF_SECURITY_ADMIN_USER: admin
+      GF_SECURITY_ADMIN_PASSWORD: byteflow
+      GF_USERS_ALLOW_SIGN_UP: "false"
+    volumes:
+      - ./ops/grafana/provisioning:/etc/grafana/provisioning:ro
+      - ./ops/grafana/dashboards:/var/lib/grafana/dashboards:ro
+      - grafana-data:/var/lib/grafana
+    depends_on:
+      - prometheus
+
+volumes:
+  byteflow-data:
+  prometheus-data:
+  grafana-data:

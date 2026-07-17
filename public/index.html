@@ -1,0 +1,199 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta
+      name="description"
+      content="ByteFlow is a backpressure-aware streaming upload gateway built with Node.js."
+    />
+    <title>ByteFlow — Stream Processing Gateway</title>
+    <link rel="stylesheet" href="/styles.css" />
+    <script src="/app.js" defer></script>
+  </head>
+  <body>
+    <div class="page-shell">
+      <header class="site-header">
+        <a class="brand" href="/" aria-label="ByteFlow home">
+          <span class="brand-mark">BF</span>
+          <span>
+            <strong>BYTEFLOW</strong>
+            <small>STREAM GATEWAY / NODE 22</small>
+          </span>
+        </a>
+        <div class="live-state" aria-label="Gateway status">
+          <span class="pulse" aria-hidden="true"></span>
+          GATEWAY ONLINE
+        </div>
+      </header>
+
+      <main>
+        <section class="hero" aria-labelledby="hero-title">
+          <div>
+            <p class="eyebrow">DISTRIBUTED STREAM PROCESSING</p>
+            <h1 id="hero-title">Move bytes.<br /><span>Not memory.</span></h1>
+          </div>
+          <p class="hero-copy">
+            Send a file through a constant-memory Node.js pipeline. Every chunk
+            is limited, measured, scanned, hashed, and committed without ever
+            buffering the whole payload.
+          </p>
+        </section>
+
+        <section class="pipeline" aria-label="Active processing pipeline">
+          <div class="stage"><b>01</b><span>HTTP INGRESS</span><small>Readable</small></div>
+          <i aria-hidden="true">→</i>
+          <div class="stage"><b>02</b><span>BYTE GUARD</span><small>10 GiB max</small></div>
+          <i aria-hidden="true">→</i>
+          <div class="stage"><b>03</b><span>METRICS</span><small>Transform</small></div>
+          <i aria-hidden="true">→</i>
+          <div class="stage"><b>04</b><span>SCAN + HASH</span><small>SHA-256</small></div>
+          <i aria-hidden="true">→</i>
+          <div class="stage stage-accent"><b>05</b><span>STORAGE</span><small>Writable</small></div>
+        </section>
+
+        <div class="dashboard-grid">
+          <section class="panel upload-panel" aria-labelledby="upload-title">
+            <div class="panel-heading">
+              <div>
+                <p class="panel-index">CONTROL / 01</p>
+                <h2 id="upload-title">Open a stream</h2>
+              </div>
+              <span class="protocol">POST /upload</span>
+            </div>
+
+            <form id="upload-form">
+              <label class="drop-zone" id="drop-zone" for="file-input">
+                <input id="file-input" type="file" />
+                <span class="drop-icon" aria-hidden="true">⇧</span>
+                <strong id="drop-title">Drop a payload here</strong>
+                <span id="drop-subtitle">or browse your filesystem</span>
+              </label>
+
+              <div class="file-readout" id="file-readout" hidden>
+                <span>
+                  <small>SELECTED PAYLOAD</small>
+                  <strong id="file-name">—</strong>
+                </span>
+                <b id="file-size">—</b>
+              </div>
+
+              <div class="field-grid">
+                <label>
+                  <span>STORAGE SINK</span>
+                  <select id="sink-input">
+                    <option value="local">Local disk</option>
+                    <option value="null">Null / benchmark</option>
+                  </select>
+                </label>
+                <label>
+                  <span>RATE LIMIT <small>KiB/s · optional</small></span>
+                  <input id="rate-input" type="number" min="1" placeholder="Unlimited" />
+                </label>
+              </div>
+
+              <div class="form-actions">
+                <button class="primary-button" id="upload-button" type="submit" disabled>
+                  START PIPELINE <span>→</span>
+                </button>
+                <button class="cancel-button" id="cancel-button" type="button" hidden>
+                  CANCEL
+                </button>
+              </div>
+            </form>
+
+            <div class="transfer" id="transfer" hidden aria-live="polite">
+              <div class="transfer-topline">
+                <span id="transfer-status">OPENING STREAM</span>
+                <b id="transfer-percent">0%</b>
+              </div>
+              <div class="progress-track"><i id="progress-bar"></i></div>
+              <div class="transfer-details">
+                <span>UPLOAD ID <code id="upload-id">—</code></span>
+                <span id="transfer-bytes">0 B / 0 B</span>
+              </div>
+            </div>
+          </section>
+
+          <section class="panel telemetry-panel" aria-labelledby="telemetry-title">
+            <div class="panel-heading">
+              <div>
+                <p class="panel-index">OBSERVE / 02</p>
+                <h2 id="telemetry-title">Runtime telemetry</h2>
+              </div>
+              <span class="protocol">GET /metrics</span>
+            </div>
+
+            <div class="metric-grid">
+              <article>
+                <small>ACTIVE STREAMS</small>
+                <strong id="metric-active">0</strong>
+                <span>requests in flight</span>
+              </article>
+              <article>
+                <small>BYTES INGESTED</small>
+                <strong id="metric-bytes">0 B</strong>
+                <span>process lifetime</span>
+              </article>
+              <article>
+                <small>MEMORY / RSS</small>
+                <strong id="metric-memory">0 MB</strong>
+                <span>resident set</span>
+              </article>
+              <article>
+                <small>EVENT LOOP LAG</small>
+                <strong id="metric-lag">0 ms</strong>
+                <span>mean delay</span>
+              </article>
+            </div>
+
+            <div class="pressure-readout">
+              <div class="pressure-heading">
+                <span>BUFFER PRESSURE</span>
+                <small>latest active stream</small>
+              </div>
+              <dl>
+                <div><dt>READABLE</dt><dd id="pressure-readable">0 / 0 B</dd></div>
+                <div><dt>WRITABLE</dt><dd id="pressure-writable">0 / 0 B</dd></div>
+                <div><dt>PAUSE / RESUME</dt><dd id="pressure-pauses">0 / 0</dd></div>
+                <div><dt>DRAIN EVENTS</dt><dd id="pressure-drains">0</dd></div>
+              </dl>
+            </div>
+          </section>
+        </div>
+
+        <section class="panel history-panel" aria-labelledby="history-title">
+          <div class="panel-heading">
+            <div>
+              <p class="panel-index">REGISTRY / 03</p>
+              <h2 id="history-title">Recent streams</h2>
+            </div>
+            <span class="refresh-label">AUTO REFRESH · 1S</span>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>PAYLOAD</th>
+                  <th>STATUS</th>
+                  <th>PROGRESS</th>
+                  <th>THROUGHPUT</th>
+                  <th>PRESSURE</th>
+                  <th>CHECKSUM</th>
+                </tr>
+              </thead>
+              <tbody id="upload-rows">
+                <tr class="empty-row"><td colspan="6">No streams recorded yet.</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+      </main>
+
+      <footer>
+        <span>BYTEFLOW / BACKPRESSURE-AWARE BY DESIGN</span>
+        <a href="/metrics?format=prometheus">PROMETHEUS EXPORT ↗</a>
+      </footer>
+    </div>
+  </body>
+</html>
